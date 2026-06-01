@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Question Maker Pro</title>
+
+<style>
+
+:root{
+    --primary:#5c67f2;
+    --bg:#f8f9fa;
+}
+
+*{
+    box-sizing:border-box;
+}
+
+body{
+    font-family: Arial, sans-serif;
+    background: var(--bg);
+    margin:0;
+    padding:10px;
+}
+
+.main-wrapper{
+    max-width:1200px;
+    margin:auto;
+    display:flex;
+    flex-wrap:wrap;
+    gap:20px;
+}
+
+.editor-panel{
+    flex:1;
+    min-width:320px;
+    background:#fff;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 5px 15px rgba(0,0,0,.1);
+    height:fit-content;
+}
+
+.preview-panel{
+    flex:1.5;
+    min-width:350px;
+    background:#555;
+    padding:20px;
+    display:flex;
+    justify-content:center;
+    overflow-x:auto;
+}
+
+#paper{
+    width:210mm;
+    min-height:297mm;
+    background:#fff;
+    padding:15mm;
+    box-sizing:border-box;
+    box-shadow:0 0 15px rgba(0,0,0,.3);
+    color:#000;
+}
+
+.header-area{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+.header-area h1{
+    margin:0;
+    font-size:24px;
+    text-transform:uppercase;
+}
+
+.header-area p{
+    margin:5px 0;
+    font-size:18px;
+    font-weight:bold;
+}
+
+.info-bar{
+    display:flex;
+    justify-content:space-between;
+    border-top:2px solid #000;
+    border-bottom:2px solid #000;
+    padding:5px 0;
+    margin-bottom:20px;
+    font-weight:bold;
+    font-size:14px;
+    flex-wrap:wrap;
+    gap:10px;
+}
+
+.q-row{
+    margin-bottom:15px;
+}
+
+.q-text-line{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:10px;
+}
+
+.q-title{
+    flex:1;
+    font-weight:bold;
+}
+
+.q-mark{
+    font-weight:bold;
+    white-space:nowrap;
+}
+
+.opt-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+    margin-left:25px;
+    margin-top:8px;
+}
+
+.option-item{
+    font-size:15px;
+}
+
+.input-group{
+    margin-bottom:15px;
+}
+
+input, textarea, select{
+    width:100%;
+    padding:10px;
+    margin-top:5px;
+    border:1px solid #ddd;
+    border-radius:5px;
+    box-sizing:border-box;
+}
+
+.btn-box{
+    display:flex;
+    gap:10px;
+    margin-top:10px;
+}
+
+button{
+    flex:1;
+    padding:12px;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+    font-weight:bold;
+    color:#fff;
+}
+
+.btn-add{
+    background:var(--primary);
+}
+
+.btn-mcq{
+    background:#00bcd4;
+}
+
+.btn-print{
+    background:#222;
+    width:100%;
+    margin-top:20px;
+    font-size:16px;
+}
+
+.del-btn{
+    color:red;
+    cursor:pointer;
+    font-size:12px;
+    margin-left:10px;
+    text-decoration:underline;
+}
+
+.lang-box{
+    background:#eef1ff;
+    padding:10px;
+    border-radius:8px;
+    margin-bottom:15px;
+}
+
+@media(max-width:768px){
+
+    .main-wrapper{
+        flex-direction:column;
+    }
+
+    .preview-panel{
+        padding:5px;
+    }
+
+    #paper{
+        width:100%;
+        min-width:600px;
+        padding:10mm;
+    }
+}
+
+@media print{
+
+    .editor-panel,
+    .del-btn{
+        display:none !important;
+    }
+
+    body{
+        padding:0;
+        background:#fff;
+    }
+
+    .preview-panel{
+        background:#fff;
+        padding:0;
+        width:100%;
+    }
+
+    #paper{
+        box-shadow:none;
+        border:none;
+        margin:0;
+        width:100%;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="main-wrapper">
+
+    <!-- LEFT -->
+    <div class="editor-panel">
+
+        <h3 style="text-align:center;color:var(--primary);">
+            প্রশ্নপত্র মেকার
+        </h3>
+
+        <div class="lang-box">
+            <label><b>ভাষা নির্বাচন</b></label>
+
+            <select id="lang">
+                <option value="bn">বাংলা ভার্সন</option>
+                <option value="en">English Version</option>
+            </select>
+        </div>
+
+        <div class="input-group">
+
+            <input type="text" id="in-school"
+            placeholder="প্রতিষ্ঠানের নাম"
+            oninput="sync()">
+
+            <input type="text" id="in-exam"
+            placeholder="পরীক্ষার নাম"
+            oninput="sync()">
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
+
+                <input type="text" id="in-class"
+                placeholder="শ্রেণি"
+                oninput="sync()">
+
+                <input type="text" id="in-sub"
+                placeholder="বিষয়"
+                oninput="sync()">
+
+                <input type="text" id="in-time"
+                placeholder="সময়"
+                oninput="sync()">
+
+                <input type="text" id="in-marks"
+                placeholder="পূর্ণমান"
+                oninput="sync()">
+
+            </div>
+        </div>
+
+        <!-- QUESTION BOX -->
+        <div class="input-group"
+        style="background:#f0f2f5;padding:10px;border-radius:8px;">
+
+            <textarea id="q-txt"
+            placeholder="প্রশ্ন লিখুন..."
+            rows="2"></textarea>
+
+            <input type="text"
+            id="q-val"
+            placeholder="মার্কস (উদাঃ ৫)"
+            style="width:100px;">
+
+            <!-- MCQ OPTION -->
+            <div id="mcq-fields"
+            style="display:none;margin-top:10px;">
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
+
+                    <input type="text" id="o1" placeholder="অপশন ক">
+                    <input type="text" id="o2" placeholder="অপশন খ">
+                    <input type="text" id="o3" placeholder="অপশন গ">
+                    <input type="text" id="o4" placeholder="অপশন ঘ">
+
+                </div>
+            </div>
+
+            <div class="btn-box">
+
+                <button class="btn-add"
+                onclick="addWritten()">
+                    লিখিত প্রশ্ন +
+                </button>
+
+                <button class="btn-mcq"
+                onclick="toggleMCQ()">
+                    MCQ +
+                </button>
+
+            </div>
+
+        </div>
+
+        <button class="btn-print"
+        onclick="window.print()">
+            🖨️ প্রিন্ট করুন (A4 Size)
+        </button>
+
+    </div>
+
+    <!-- RIGHT -->
+    <div class="preview-panel">
+
+        <div id="paper">
+
+            <div class="header-area">
+
+                <h1 id="p-school">
+                    প্রতিষ্ঠানের নাম
+                </h1>
+
+                <p id="p-exam">
+                    পরীক্ষার নাম
+                </p>
+
+            </div>
+
+            <div class="info-bar">
+
+                <span>
+                    শ্রেণি:
+                    <span id="p-class">...</span>
+                </span>
+
+                <span>
+                    বিষয়:
+                    <span id="p-sub">...</span>
+                </span>
+
+                <span>
+                    সময়:
+                    <span id="p-time">...</span>
+                </span>
+
+                <span>
+                    পূর্ণমান:
+                    <span id="p-marks">...</span>
+                </span>
+
+            </div>
+
+            <div id="q-container"></div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+function sync(){
+
+    document.getElementById('p-school').innerText =
+    document.getElementById('in-school').value || 'প্রতিষ্ঠানের নাম';
+
+    document.getElementById('p-exam').innerText =
+    document.getElementById('in-exam').value || 'পরীক্ষার নাম';
+
+    document.getElementById('p-class').innerText =
+    document.getElementById('in-class').value || '...';
+
+    document.getElementById('p-sub').innerText =
+    document.getElementById('in-sub').value || '...';
+
+    document.getElementById('p-time').innerText =
+    document.getElementById('in-time').value || '...';
+
+    document.getElementById('p-marks').innerText =
+    document.getElementById('in-marks').value || '...';
+}
+
+let qNo = 1;
+
+function bnNumber(num){
+
+    const bn = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+
+    return num.toString().replace(/\d/g,d=>bn[d]);
+}
+
+function getSerial(num){
+
+    const lang = document.getElementById('lang').value;
+
+    if(lang === 'bn'){
+        return bnNumber(num);
+    }else{
+        return num;
+    }
+}
+
+function getMarksText(mark){
+
+    const lang = document.getElementById('lang').value;
+
+    if(lang === 'bn'){
+        return `${bnNumber(mark)} নম্বর`;
+    }else{
+        return `${mark} Marks`;
+    }
+}
+
+function toggleMCQ(){
+
+    const box = document.getElementById('mcq-fields');
+
+    if(box.style.display === 'none'){
+        box.style.display = 'block';
+    }else{
+        addMCQ();
+    }
+}
+
+function addWritten(){
+
+    const q = document.getElementById('q-txt').value;
+    const mark = document.getElementById('q-val').value;
+
+    if(q.trim()==='') return;
+
+    const serial = getSerial(qNo);
+
+    const row = document.createElement('div');
+
+    row.className='q-row';
+
+    row.innerHTML = `
+    <div class="q-text-line">
+
+        <div class="q-title">
+            ${serial}. ${q}
+            <span class="del-btn" onclick="this.parentElement.parentElement.parentElement.remove()">
+                Delete
+            </span>
+        </div>
+
+        <div class="q-mark">
+            ${getMarksText(mark)}
+        </div>
+
+    </div>
+    `;
+
+    document.getElementById('q-container').appendChild(row);
+
+    qNo++;
+
+    clearInputs();
+}
+
+function addMCQ(){
+
+    const q = document.getElementById('q-txt').value;
+    const mark = document.getElementById('q-val').value;
+
+    const o1 = document.getElementById('o1').value;
+    const o2 = document.getElementById('o2').value;
+    const o3 = document.getElementById('o3').value;
+    const o4 = document.getElementById('o4').value;
+
+    if(q.trim()==='') return;
+
+    const lang = document.getElementById('lang').value;
+
+    let labels;
+
+    if(lang === 'bn'){
+        labels = ['ক','খ','গ','ঘ'];
+    }else{
+        labels = ['A','B','C','D'];
+    }
+
+    const serial = getSerial(qNo);
+
+    const row = document.createElement('div');
+
+    row.className='q-row';
+
+    row.innerHTML = `
+    <div class="q-text-line">
+
+        <div class="q-title">
+            ${serial}. ${q}
+            <span class="del-btn" onclick="this.parentElement.parentElement.parentElement.remove()">
+                Delete
+            </span>
+        </div>
+
+        <div class="q-mark">
+            ${getMarksText(mark)}
+        </div>
+
+    </div>
+
+    <div class="opt-grid">
+
+        <div class="option-item">${labels[0]}) ${o1}</div>
+        <div class="option-item">${labels[1]}) ${o2}</div>
+        <div class="option-item">${labels[2]}) ${o3}</div>
+        <div class="option-item">${labels[3]}) ${o4}</div>
+
+    </div>
+    `;
+
+    document.getElementById('q-container').appendChild(row);
+
+    qNo++;
+
+    clearInputs();
+
+    document.getElementById('mcq-fields').style.display='none';
+}
+
+function clearInputs(){
+
+    document.getElementById('q-txt').value='';
+    document.getElementById('q-val').value='';
+
+    document.getElementById('o1').value='';
+    document.getElementById('o2').value='';
+    document.getElementById('o3').value='';
+    document.getElementById('o4').value='';
+}
+
+</script>
+
+</body>
+</html>
